@@ -1,0 +1,30 @@
+name: Build Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: python -m pip install PyQt6 opencv-python numpy rapidocr-onnxruntime pyinstaller
+
+      - name: Build FeltPulse.exe
+        run: >
+          python -m PyInstaller --noconfirm --windowed --onedir --name FeltPulse
+          --collect-all rapidocr_onnxruntime --collect-all onnxruntime
+          --add-data "public;public" feltpulse.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FeltPulse-windows
+          path: dist/FeltPulse
